@@ -1,5 +1,5 @@
 /* Offline loader for the persona cards app */
-var CACHE = 'persona-cards-v1';
+var CACHE = 'persona-cards-v2';
 var ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', function(e){
