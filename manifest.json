@@ -1,0 +1,11 @@
+{
+  "name": "بطاقات العملاء — مقابلات ميدانية",
+  "short_name": "بطاقات العملاء",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#222F38",
+  "theme_color": "#222F38"
+}
