@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#222F38">
+<title>بطاقات العملاء — مقابلات ميدانية</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+  :root{
+    --bg:#222F38; --bg2:#1B252D; --pale:#CEDFE7; --pale2:#E4EEF3;
+    --navy:#1D2730; --white:#FFFFFF; --label:#9FB4C4; --line:#33434F;
+    --accent:#8FD0F0; --field:#1E2A33;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    background:var(--bg); color:var(--white);
+    font-family:'Segoe UI', Tahoma, Arial, 'Noto Naskh Arabic', 'Noto Sans Arabic', sans-serif;
+    font-size:16px; line-height:1.6; min-height:100vh;
+  }
+  .topbar{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:10px;
+    padding:10px 14px; background:var(--bg2); border-bottom:1px solid var(--line);
+  }
+  .topbar h1{font-size:18px; margin:0; flex:1; font-weight:700}
+  .btn{
+    border:0; border-radius:10px; padding:10px 16px; font-size:15px; font-weight:700;
+    font-family:inherit; background:var(--pale); color:var(--navy); cursor:pointer;
+    min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .btn.ghost{background:transparent; color:var(--pale); border:1px solid var(--line)}
+  .btn.primary{background:var(--accent); color:#10222C}
+  .btn.small{padding:7px 12px; font-size:14px; min-height:38px}
+  .btn:active{transform:scale(.98)}
+  main{padding:14px; padding-bottom:96px; max-width:820px; margin:0 auto}
+  section[hidden]{display:none !important}
+
+  /* list */
+  .hint{color:var(--label); font-size:14px; margin:0 0 14px}
+  .empty{
+    text-align:center; color:var(--label); padding:48px 18px; border:1px dashed var(--line);
+    border-radius:16px; font-size:15px;
+  }
+  ul.entries{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+  .entry{
+    background:#2A3A46; border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .entry .info{flex:1; min-width:0; cursor:pointer}
+  .entry .t{font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .entry .s{color:var(--label); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .entry .del{
+    background:transparent; border:1px solid var(--line); color:#F3A7A7; border-radius:10px;
+    width:40px; height:40px; font-size:18px; cursor:pointer; flex:none;
+  }
+  .fab{
+    position:fixed; left:16px; bottom:18px; z-index:30; border-radius:999px; padding:14px 20px;
+    background:var(--accent); color:#10222C; font-weight:800; border:0; font-size:16px;
+    box-shadow:0 8px 24px rgba(0,0,0,.35); cursor:pointer; font-family:inherit;
+  }
+
+  /* form */
+  details.group{
+    background:#2A3A46; border:1px solid var(--line); border-radius:14px; margin:0 0 12px; overflow:hidden;
+  }
+  details.group > summary{
+    cursor:pointer; padding:13px 14px; font-weight:700; font-size:16px; list-style:none;
+    display:flex; align-items:center; gap:8px;
+  }
+  details.group > summary::-webkit-details-marker{display:none}
+  details.group > summary::before{content:"▾"; color:var(--accent); font-size:14px}
+  details.group:not([open]) > summary::before{content:"▸"}
+  .groupbody{padding:0 14px 14px}
+  .q{margin:0 0 16px}
+  .q .lbl, .field .lbl{display:block; font-size:14px; color:var(--pale); margin-bottom:6px; line-height:1.45}
+  .q .lbl b{color:var(--accent); font-weight:700}
+  input[type=text], textarea{
+    width:100%; background:var(--field); color:var(--white); border:1px solid var(--line);
+    border-radius:10px; padding:11px 12px; font-family:inherit; font-size:16px; line-height:1.5;
+    outline:none;
+  }
+  input[type=text]:focus, textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical; min-height:56px; overflow:hidden}
+  .field{margin:0 0 16px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    background:var(--field); border:1px solid var(--line); color:var(--pale);
+    border-radius:999px; padding:9px 14px; font-family:inherit; font-size:15px; cursor:pointer;
+  }
+  .chip.on{background:var(--accent); border-color:var(--accent); color:#10222C; font-weight:700}
+  .otherinput{margin-top:8px}
+  .savebar{
+    position:fixed; inset-inline:0; bottom:0; z-index:30; padding:10px 14px;
+    background:linear-gradient(to top, var(--bg) 60%, rgba(34,47,56,0));
+    display:flex; gap:10px;
+  }
+  .savebar .btn{flex:1}
+
+  /* card */
+  #cardWrap{background:#16202a; border-radius:14px; padding:0; overflow:auto}
+  #cardWrap canvas{display:block; width:100%; height:auto}
+  .actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+  .actions .btn{flex:1 1 44%}
+  .toast{
+    position:fixed; inset-inline:16px; bottom:88px; z-index:60; background:var(--pale); color:var(--navy);
+    padding:12px 16px; border-radius:12px; font-weight:700; text-align:center; opacity:0;
+    transform:translateY(12px); transition:.2s; pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:none}
+
+  /* copy sheet */
+  #sheet{position:fixed; inset:0; z-index:90; background:rgba(8,14,19,.72); display:none; padding:16px}
+  #sheet.open{display:flex; align-items:flex-end}
+  #sheet .box{background:#243440; border:1px solid var(--line); border-radius:16px; padding:14px; width:100%; max-height:88vh; display:flex; flex-direction:column; gap:10px}
+  #sheet h2{margin:0; font-size:16px}
+  #sheet textarea{min-height:260px; height:46vh; font-size:14px; line-height:1.6; resize:none}
+  #sheet .row{display:flex; gap:10px}
+  #sheet .row .btn{flex:1}
+
+  @media print{
+    @page{size:A4 landscape; margin:6mm}
+    body{background:#fff !important}
+    .topbar,.actions,.fab,.toast,.savebar,#sheet{display:none !important}
+    main{padding:0; max-width:none}
+    #screen-list,#screen-form{display:none !important}
+    #screen-card{display:block !important}
+    #cardWrap{background:#fff; border-radius:0; overflow:visible; padding:0}
+    #cardWrap canvas{width:100% !important; height:auto}
+    .hint{display:none !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LIST ============ -->
+<section id="screen-list">
+  <div class="topbar">
+    <h1>بطاقات العملاء</h1>
+    <button class="btn small" id="btn-new-top">+ مقابلة</button>
+  </div>
+  <main>
+    <p class="hint" id="count-hint">كل مقابلة بتتحفظ على الجهاز نفسه، وتشتغل من غير إنترنت.</p>
+    <div class="empty" id="empty">لسه مفيش مقابلات محفوظة.<br>دوس «+ مقابلة» وابدأ.</div>
+    <ul class="entries" id="entries"></ul>
+  </main>
+  <button class="fab" id="btn-new-fab">+ مقابلة جديدة</button>
+</section>
+
+<!-- ============ FORM ============ -->
+<section id="screen-form" hidden>
+  <div class="topbar">
+    <button class="btn ghost small" id="btn-form-back">رجوع</button>
+    <h1 id="form-title">مقابلة جديدة</h1>
+  </div>
+  <main>
+    <form id="form" autocomplete="off">
+
+      <details class="group" open>
+        <summary>١. معلومات عن المكان</summary>
+        <div class="groupbody">
+          <label class="field"><span class="lbl">اسم المكان</span>
+            <input type="text" id="place" placeholder="مثال: كافيه النيل"></label>
+
+          <div class="field">
+            <span class="lbl">نوع النشاط</span>
+            <div class="chips" id="chips-activity">
+              <button type="button" class="chip" data-v="كافيه">كافيه</button>
+              <button type="button" class="chip" data-v="مطعم">مطعم</button>
+              <button type="button" class="chip" data-v="صيدلية">صيدلية</button>
+              <button type="button" class="chip" data-v="محل">محل</button>
+              <button type="button" class="chip" data-v="سوبر ماركت">سوبر ماركت</button>
+              <button type="button" class="chip" data-v="مخبز">مخبز</button>
+              <button type="button" class="chip" data-v="تاني">تاني</button>
+            </div>
+            <input type="text" id="activityOther" class="otherinput" placeholder="اكتب نوع النشاط" style="display:none">
+          </div>
+
+          <div class="field">
+            <span class="lbl">عدد العاملين</span>
+            <div class="chips" id="chips-employees">
+              <button type="button" class="chip" data-v="١–٣">١–٣</button>
+              <button type="button" class="chip" data-v="٤–٦">٤–٦</button>
+              <button type="button" class="chip" data-v="٧–١٠">٧–١٠</button>
+              <button type="button" class="chip" data-v="أكتر من ١٠">أكتر من ١٠</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="lbl">معدل الاحتياج للعمالة</span>
+            <div class="chips" id="chips-hiringRate">
+              <button type="button" class="chip" data-v="باستمرار">باستمرار</button>
+              <button type="button" class="chip" data-v="على فترات">على فترات</button>
+              <button type="button" class="chip" data-v="نادراً">نادراً</button>
+            </div>
+          </div>
+
+          <div class="q"><span class="lbl"><b>س:</b> هل بتحتاجوا تعيين عمالة باستمرار ولا على فترات؟</span>
+            <textarea id="qNeedAlways" rows="2" placeholder="اكتب الإجابة زي ما قالها"></textarea></div>
+
+          <div class="q"><span class="lbl"><b>س:</b> أكتر الوظائف اللي بتحتاجوا عمالة ليها؟</span>
+            <textarea id="qTopRoles" rows="2"></textarea></div>
+
+          <label class="field"><span class="lbl">تاريخ المقابلة</span>
+            <input type="text" id="date" placeholder="مثال: ١٥ ديسمبر"></label>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>٢. طريقة التوظيف الحالية</summary>
+        <div class="groupbody">
+          <div class="q"><span class="lbl"><b>س:</b> بتبدأوا تدوروا إزاي؟</span>
+            <textarea id="qHowStart" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> بتعتمدوا على ترشيحات المعارف ولا إعلانات الإنترنت؟</span>
+            <textarea id="qReferrals" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> بتاخدوا وقت قد إيه؟</span>
+            <textarea id="qTimeTaken" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> هل بيجيلكم عدد كافي من المتقدمين؟</span>
+            <textarea id="qEnoughApplicants" rows="2"></textarea></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>٣. المشاكل والتحديات</summary>
+        <div class="groupbody">
+          <div class="q"><span class="lbl"><b>س:</b> أكبر صعوبة بتقابلكم في التوظيف؟</span>
+            <textarea id="qBiggestDifficulty" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> احتجتوا عامل عاجل ومقدرتوش تلاقوه؟</span>
+            <textarea id="qUrgentWorker" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> فيه مشكلة في التأكد من الخبرة والكفاءة؟</span>
+            <textarea id="qSkillsCheck" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> عامل ساب الشغل بسرعة؟ وليه؟</span>
+            <textarea id="qLeftQuickly" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> أكتر حاجة بتضيع وقتكم أو بتكلفكم؟</span>
+            <textarea id="qDrain" rows="2"></textarea></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>٤. الحلول والبدائل</summary>
+        <div class="groupbody">
+          <div class="q"><span class="lbl"><b>س:</b> إيه الطرق اللي جربتوها؟</span>
+            <textarea id="qTriedMethods" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> فيسبوك ولا مواقع توظيف؟</span>
+            <textarea id="qFacebookOrSites" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> إيه اللي عجبكم وإيه اللي مضايقكم؟</span>
+            <textarea id="qLikedDisliked" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> إيه اللي بتتمنوا يكون موجود؟</span>
+            <textarea id="qWish" rows="2"></textarea></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>٥. أسئلة ختامية</summary>
+        <div class="groupbody">
+          <div class="q"><span class="lbl"><b>س:</b> لو هتغيروا حاجة واحدة هتكون إيه؟</span>
+            <textarea id="qOneChange" rows="2"></textarea></div>
+          <div class="q"><span class="lbl"><b>س:</b> فيه مشكلة تانية محدش اتكلم عنها؟</span>
+            <textarea id="qOtherProblem" rows="2"></textarea></div>
+          <div class="q"><span class="lbl">ملاحظات المقابلة</span>
+            <textarea id="interviewNotes" rows="2" placeholder="ملاحظاتك انت عن المكان أو الكلام"></textarea></div>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary>٦. شخصية العميل (الكارت)</summary>
+        <div class="groupbody">
+          <label class="field"><span class="lbl">الاسم</span><input type="text" id="name"></label>
+          <label class="field"><span class="lbl">الحالة الاجتماعية</span><input type="text" id="marital"></label>
+          <label class="field"><span class="lbl">الفئة العمرية</span><input type="text" id="age"></label>
+          <label class="field"><span class="lbl">المستوى التعليمي</span><input type="text" id="education"></label>
+          <label class="field"><span class="lbl">الوظيفة</span><input type="text" id="job"></label>
+          <label class="field"><span class="lbl">مواقع التواصل المفضلة</span><input type="text" id="social"></label>
+          <label class="field"><span class="lbl">مقدمة قصيرة عن شخصية العميل</span><textarea id="intro" rows="3"></textarea></label>
+          <label class="field"><span class="lbl">الأهداف والطموحات العامة</span><textarea id="goalsGeneral" rows="3"></textarea></label>
+          <label class="field"><span class="lbl">الأهداف والطموحات المتعلقة بالمنتج</span><textarea id="goalsProduct" rows="3"></textarea></label>
+          <label class="field"><span class="lbl">المشكلات والمتاعب</span><textarea id="problems" rows="3"></textarea></label>
+          <label class="field"><span class="lbl">ملاحظات</span><textarea id="notes" rows="3"></textarea></label>
+        </div>
+      </details>
+
+    </form>
+  </main>
+  <div class="savebar">
+    <button class="btn primary" id="btn-save">حفظ المقابلة</button>
+  </div>
+</section>
+
+<!-- ============ CARD ============ -->
+<section id="screen-card" hidden>
+  <div class="topbar">
+    <button class="btn ghost small" id="btn-card-back">رجوع</button>
+    <h1>بطاقة العميل</h1>
+  </div>
+  <main>
+    <div id="cardWrap"><canvas id="cardCanvas"></canvas></div>
+    <p class="hint" style="margin:10px 2px 0">لو عايز تقراها أكبر، اعمل زوم بإصبعين على الشاشة.</p>
+    <div class="actions">
+      <button class="btn" id="btn-img">تنزيل صورة</button>
+      <button class="btn" id="btn-print">طباعة / PDF</button>
+      <button class="btn ghost" id="btn-copy">انسخ البيانات</button>
+      <button class="btn ghost" id="btn-edit">تعديل البيانات</button>
+      <button class="btn ghost" id="btn-card-del">حذف</button>
+    </div>
+  </main>
+</section>
+
+<div id="sheet">
+  <div class="box">
+    <h2>انسخ البيانات</h2>
+    <textarea id="sheetText" readonly></textarea>
+    <div class="row">
+      <button class="btn primary" id="sheetCopy">انسخ</button>
+      <button class="btn ghost" id="sheetClose">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+var STORE_KEY = 'persona_cards_v1';
+var DRAFT_KEY = 'persona_draft_v1';
+var FONT = "'Segoe UI', Tahoma, Arial, 'Noto Naskh Arabic', 'Noto Sans Arabic', sans-serif";
+
+var TEXT_FIELDS = ['place','activityOther','date',
+  'qNeedAlways','qTopRoles',
+  'qHowStart','qReferrals','qTimeTaken','qEnoughApplicants',
+  'qBiggestDifficulty','qUrgentWorker','qSkillsCheck','qLeftQuickly','qDrain',
+  'qTriedMethods','qFacebookOrSites','qLikedDisliked','qWish',
+  'qOneChange','qOtherProblem','interviewNotes',
+  'name','marital','age','education','job','social',
+  'intro','goalsGeneral','goalsProduct','problems','notes'];
+
+var CHIP_FIELDS = ['activity','employees','hiringRate'];
+var chips = {activity:'', employees:'', hiringRate:''};
+
+var QUESTIONS = [
+  ['١. معلومات عن المكان', [
+    ['qNeedAlways','هل بتحتاجوا تعيين عمالة باستمرار ولا على فترات؟'],
+    ['qTopRoles','أكتر الوظائف اللي بتحتاجوا عمالة ليها؟']
+  ]],
+  ['٢. طريقة التوظيف الحالية', [
+    ['qHowStart','بتبدأوا تدوروا إزاي؟'],
+    ['qReferrals','بتعتمدوا على ترشيحات المعارف ولا إعلانات الإنترنت؟'],
+    ['qTimeTaken','بتاخدوا وقت قد إيه؟'],
+    ['qEnoughApplicants','هل بيجيلكم عدد كافي من المتقدمين؟']
+  ]],
+  ['٣. المشاكل والتحديات', [
+    ['qBiggestDifficulty','أكبر صعوبة بتقابلكم في التوظيف؟'],
+    ['qUrgentWorker','احتجتوا عامل عاجل ومقدرتوش تلاقوه؟'],
+    ['qSkillsCheck','فيه مشكلة في التأكد من الخبرة والكفاءة؟'],
+    ['qLeftQuickly','عامل ساب الشغل بسرعة؟ وليه؟'],
+    ['qDrain','أكتر حاجة بتضيع وقتكم أو بتكلفكم؟']
+  ]],
+  ['٤. الحلول والبدائل', [
+    ['qTriedMethods','إيه الطرق اللي جربتوها؟'],
+    ['qFacebookOrSites','فيسبوك ولا مواقع توظيف؟'],
+    ['qLikedDisliked','إيه اللي عجبكم وإيه اللي مضايقكم؟'],
+    ['qWish','إيه اللي بتتمنوا يكون موجود؟']
+  ]],
+  ['٥. أسئلة ختامية', [
+    ['qOneChange','لو هتغيروا حاجة واحدة هتكون إيه؟'],
+    ['qOtherProblem','فيه مشكلة تانية محدش اتكلم عنها؟']
+  ]]
+];
+
+var PERSONA_ROWS = [
+  ['name','الاسم'], ['marital','الحالة الاجتماعية'], ['age','الفئة العمرية'],
+  ['education','المستوى التعليمي'], ['job','الوظيفة'], ['social','مواقع التواصل المفضلة']
+];
+var PERSONA_BOXES = [
+  ['intro','مقدمة قصيرة عن شخصية العميل'],
+  ['goalsGeneral','الأهداف والطموحات العامة'],
+  ['goalsProduct','الأهداف والطموحات المتعلقة بالمنتج'],
+  ['problems','المشكلات والمتاعب'],
+  ['notes','ملاحظات']
+];
+
+var COL = {
+  bg:'#222F38', box:'#CEDFE7', head:'#1B252D', white:'#FFFFFF',
+  label:'#9FB4C4', ink:'#1F2C36', muted:'#7F95A6'
+};
+
+var $ = function(id){ return document.getElementById(id); };
+var currentId = null;
+
+/* ---------- storage ---------- */
+function loadAll(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function saveAll(arr){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(arr)); return true; }
+  catch(e){ toast('مش قادر يحفظ على الجهاز'); return false; }
+}
+function uid(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+function show(id){
+  ['screen-list','screen-form','screen-card'].forEach(function(s){ $(s).hidden = (s !== id); });
+  window.scrollTo(0,0);
+}
+
+/* ---------- chips ---------- */
+function paintChips(field){
+  var wrap = $('chips-' + field);
+  if(!wrap) return;
+  Array.prototype.forEach.call(wrap.children, function(b){
+    b.classList.toggle('on', b.getAttribute('data-v') === chips[field]);
+  });
+}
+function setChip(field, value){
+  chips[field] = value || '';
+  paintChips(field);
+  if(field === 'activity'){
+    var other = $('activityOther');
+    if(chips.activity === 'تاني'){ other.style.display = 'block'; }
+    else { other.style.display = 'none'; other.value = ''; }
+  }
+}
+CHIP_FIELDS.forEach(function(field){
+  var wrap = $('chips-' + field);
+  wrap.addEventListener('click', function(e){
+    var b = e.target.closest('.chip');
+    if(!b) return;
+    var v = b.getAttribute('data-v');
+    setChip(field, chips[field] === v ? '' : v);
+    if(field === 'activity' && chips.activity === 'تاني'){ $('activityOther').focus(); }
+    saveDraft();
+  });
+});
+
+/* ---------- list ---------- */
+function renderList(){
+  var arr = loadAll().slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
+  var ul = $('entries');
+  ul.innerHTML = '';
+  $('empty').style.display = arr.length ? 'none' : 'block';
+  $('count-hint').textContent = arr.length
+    ? (arr.length.toLocaleString('ar-EG') + ' مقابلة محفوظة على الجهاز — دوس على أي واحدة تفتح البطاقة.')
+    : 'كل مقابلة بتتحفظ على الجهاز نفسه، وتشتغل من غير إنترنت.';
+
+  arr.forEach(function(item){
+    var li = document.createElement('li');
+    li.className = 'entry';
+
+    var info = document.createElement('div');
+    info.className = 'info';
+    var title = document.createElement('div');
+    title.className = 't';
+    title.textContent = item.place || item.name || 'مقابلة بدون اسم';
+    var sub = document.createElement('div');
+    sub.className = 's';
+    var bits = [];
+    if(item.name) bits.push(item.name);
+    if(item.activity) bits.push(item.activity);
+    if(item.date) bits.push(item.date);
+    sub.textContent = bits.join(' · ') || 'بدون تفاصيل';
+    info.appendChild(title); info.appendChild(sub);
+    info.addEventListener('click', function(){ openCard(item.id); });
+
+    var del = document.createElement('button');
+    del.className = 'del'; del.type = 'button'; del.setAttribute('aria-label','حذف');
+    del.textContent = '✕';
+    del.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(confirm('تحذف «' + (item.place || item.name || 'المقابلة') + '»؟')){
+        saveAll(loadAll().filter(function(x){ return x.id !== item.id; }));
+        renderList(); toast('اتحذفت');
+      }
+    });
+
+    li.appendChild(info); li.appendChild(del);
+    ul.appendChild(li);
+  });
+}
+
+/* ---------- form ---------- */
+function autoGrow(el){ el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, 44) + 'px'; }
+
+function fillForm(data){
+  data = data || {};
+  TEXT_FIELDS.forEach(function(k){ $(k).value = data[k] || ''; });
+
+  CHIP_FIELDS.forEach(function(field){
+    var val = data[field] || '';
+    var wrap = $('chips-' + field);
+    var known = Array.prototype.some.call(wrap.children, function(b){ return b.getAttribute('data-v') === val; });
+    if(val && !known && field === 'activity'){
+      chips.activity = 'تاني';
+      $('activityOther').value = val;
+      $('activityOther').style.display = 'block';
+      paintChips('activity');
+    }else{
+      chips[field] = known ? val : '';
+      paintChips(field);
+      if(field === 'activity'){ $('activityOther').style.display = 'none'; }
+    }
+  });
+
+  document.querySelectorAll('textarea').forEach(autoGrow);
+}
+
+function readForm(){
+  var o = {};
+  TEXT_FIELDS.forEach(function(k){ o[k] = ($(k).value || '').trim(); });
+  o.activity = chips.activity === 'تاني' ? (o.activityOther || 'تاني') : chips.activity;
+  o.employees = chips.employees;
+  o.hiringRate = chips.hiringRate;
+  return o;
+}
+
+function saveDraft(){
+  if($('screen-form').hidden) return;
+  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(readForm())); }catch(e){}
+}
+
+function newEntry(){
+  currentId = null;
+  $('form-title').textContent = 'مقابلة جديدة';
+  var draft = null;
+  try{ draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); }catch(e){}
+  fillForm(draft || {});
+  show('screen-form');
+  setTimeout(function(){ $('place').focus(); }, 150);
+}
+
+function openForm(id){
+  var item = loadAll().filter(function(x){ return x.id === id; })[0];
+  if(!item){ toast('المقابلة مش موجودة'); return; }
+  currentId = id;
+  $('form-title').textContent = 'تعديل المقابلة';
+  fillForm(item);
+  show('screen-form');
+}
+
+function doSave(){
+  var data = readForm();
+  if(!data.place && !data.name){
+    toast('اكتب اسم المكان أو الاسم الأول');
+    $('place').focus();
+    return;
+  }
+  var arr = loadAll();
+  var now = Date.now();
+  if(currentId){
+    arr = arr.map(function(x){
+      if(x.id !== currentId) return x;
+      return Object.assign({}, x, data, {updatedAt: now});
+    });
+  }else{
+    var entry = Object.assign({id: uid(), createdAt: now, updatedAt: now}, data);
+    arr.push(entry);
+    currentId = entry.id;
+  }
+  if(saveAll(arr)){
+    try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+    toast('اتحفظت');
+    renderList();
+    openCard(currentId);
+  }
+}
+
+/* ---------- card drawing ---------- */
+function wrapText(ctx, text, maxW){
+  var out = [];
+  String(text == null ? '' : text).split('\n').forEach(function(par){
+    var words = par.split(/\s+/).filter(function(w){ return w.length; });
+    if(!words.length){ out.push(''); return; }
+    var line = words[0];
+    for(var i=1;i<words.length;i++){
+      var test = line + ' ' + words[i];
+      if(ctx.measureText(test).width <= maxW){ line = test; }
+      else { out.push(line); line = words[i]; }
+    }
+    out.push(line);
+  });
+  return out;
+}
+
+function measureCtx(){
+  var c = document.createElement('canvas');
+  var ctx = c.getContext('2d');
+  ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  return ctx;
+}
+
+function buildLayout(ctx, data){
+  var W = 1000, PAD = 26, GAP = 16, LEFT_W = 236;
+  var leftX = PAD, rightX = leftX + LEFT_W + GAP, rightW = W - PAD - rightX;
+
+  var headFont = 'bold 18px ' + FONT;
+  var bodyFont = '16.5px ' + FONT;
+
+  var y = PAD, boxes = [];
+  PERSONA_BOXES.forEach(function(pair){
+    var key = pair[0], title = pair[1];
+    ctx.font = headFont;
+    var headMaxW = Math.min(rightW - 90, 330);
+    var headLines = wrapText(ctx, title, headMaxW - 34);
+    var headH = headLines.length * 23 + 18;
+
+    ctx.font = bodyFont;
+    var txt = (data[key] || '').trim();
+    var bodyLines = txt ? wrapText(ctx, txt, rightW - 44) : [];
+    var bodyH = Math.max(bodyLines.length, 1) * 25 + 20;
+    if(bodyH < 54) bodyH = 54;
+
+    boxes.push({key:key, headLines:headLines, headH:headH, bodyLines:bodyLines, h:headH + bodyH + 10, y:y, headMaxW:headMaxW});
+    y += headH + bodyH + 10 + GAP;
+  });
+  var rightBottom = y - GAP;
+
+  var r = 76, cx = leftX + LEFT_W/2, cy = PAD + r;
+  var ly = cy + r + 22, leftItems = [];
+
+  PERSONA_ROWS.forEach(function(pair){
+    var key = pair[0], label = pair[1];
+    var val = (data[key] || '').trim();
+    ctx.font = '13.5px ' + FONT;
+    var labelLines = wrapText(ctx, label, LEFT_W - 6);
+    ctx.font = 'bold 17px ' + FONT;
+    var valLines = val ? wrapText(ctx, val, LEFT_W - 6) : [];
+    var h = labelLines.length * 20 + valLines.length * 24 + 10;
+    leftItems.push({labelLines:labelLines, valLines:valLines, y:ly, h:h});
+    ly += h;
+  });
+
+  var H = Math.max(rightBottom, ly) + PAD + 30;
+  return {W:W, H:H, PAD:PAD, LEFT_W:LEFT_W, leftX:leftX, rightX:rightX, rightW:rightW,
+          boxes:boxes, circle:{cx:cx, cy:cy, r:r}, leftItems:leftItems, footerY:H - 16};
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawCard(data, scale){
+  var L = buildLayout(measureCtx(), data);
+
+  var canvas = $('cardCanvas');
+  canvas.width = Math.round(L.W * scale);
+  canvas.height = Math.round(L.H * scale);
+  var ctx = canvas.getContext('2d');
+  ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = COL.bg;
+  ctx.fillRect(0, 0, L.W, L.H);
+
+  L.boxes.forEach(function(b){
+    var x = L.rightX, w = L.rightW;
+
+    roundRect(ctx, x, b.y, w, b.h, 8);
+    ctx.fillStyle = COL.box; ctx.fill();
+
+    var barW = Math.min(b.headMaxW, w - 60);
+    var barX = x + (w - barW)/2;
+    roundRect(ctx, barX, b.y + 8, barW, b.headH, 5);
+    ctx.fillStyle = COL.head; ctx.fill();
+
+    ctx.fillStyle = COL.white;
+    ctx.font = 'bold 18px ' + FONT;
+    ctx.textAlign = 'center';
+    var startY = b.y + 8 + (b.headH - b.headLines.length*23)/2 + 17;
+    b.headLines.forEach(function(line, i){ ctx.fillText(line, barX + barW/2, startY + i*23); });
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = COL.ink;
+    ctx.font = '16.5px ' + FONT;
+    var bodyTop = b.y + 8 + b.headH + 26;
+    b.bodyLines.forEach(function(line, i){ ctx.fillText(line, x + w - 22, bodyTop + i*25); });
+  });
+
+  ctx.beginPath();
+  ctx.arc(L.circle.cx, L.circle.cy, L.circle.r, 0, Math.PI*2);
+  ctx.fillStyle = COL.box; ctx.fill();
+
+  ctx.fillStyle = COL.ink;
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 17px ' + FONT;
+  ctx.fillText('صورة تخيلية', L.circle.cx, L.circle.cy - 6);
+  ctx.fillText('للعميل', L.circle.cx, L.circle.cy + 20);
+
+  L.leftItems.forEach(function(it){
+    ctx.textAlign = 'right';
+    ctx.fillStyle = COL.label;
+    ctx.font = '13.5px ' + FONT;
+    it.labelLines.forEach(function(line, i){ ctx.fillText(line, L.leftX + L.LEFT_W - 4, it.y + 14 + i*20); });
+    var valTop = it.y + it.labelLines.length*20 + 14;
+    ctx.fillStyle = COL.white;
+    ctx.font = 'bold 17px ' + FONT;
+    it.valLines.forEach(function(line, i){ ctx.fillText(line, L.leftX + L.LEFT_W - 4, valTop + i*24); });
+  });
+
+  var bits = [];
+  if(data.place) bits.push(data.place);
+  if(data.activity) bits.push(data.activity);
+  if(data.date) bits.push(data.date);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = COL.muted;
+  ctx.font = '13px ' + FONT;
+  ctx.fillText(bits.join('  ·  '), L.W - L.PAD, L.footerY);
+  ctx.textAlign = 'left';
+  ctx.fillText('بطاقة عميل', L.PAD, L.footerY);
+
+  return canvas;
+}
+
+/* ---------- card screen ---------- */
+function currentEntry(){
+  return loadAll().filter(function(x){ return x.id === currentId; })[0] || null;
+}
+
+function openCard(id){
+  var item = loadAll().filter(function(x){ return x.id === id; })[0];
+  if(!item){ toast('المقابلة مش موجودة'); return; }
+  currentId = id;
+  drawCard(item, 2);
+  show('screen-card');
+}
+
+function downloadImage(){
+  var item = currentEntry(); if(!item) return;
+  var canvas = drawCard(item, 2);
+  var name = (item.place || item.name || 'persona').replace(/[\\/:*?"<>|]+/g,'-').slice(0,40);
+  var done = function(blob){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'بطاقة-' + name + '.png';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1500);
+    toast('الصورة نزلت');
+  };
+  if(canvas.toBlob){ canvas.toBlob(done, 'image/png'); }
+  else {
+    var a2 = document.createElement('a');
+    a2.href = canvas.toDataURL('image/png');
+    a2.download = 'بطاقة-' + name + '.png';
+    a2.click();
+  }
+}
+
+/* ---------- copy all data as text ---------- */
+function buildText(item){
+  var L = [];
+  L.push('بطاقة عميل — ' + (item.place || item.name || ''));
+  var meta = [];
+  if(item.activity) meta.push('نوع النشاط: ' + item.activity);
+  if(item.employees) meta.push('عدد العاملين: ' + item.employees);
+  if(item.hiringRate) meta.push('معدل الاحتياج للعمالة: ' + item.hiringRate);
+  if(item.date) meta.push('تاريخ المقابلة: ' + item.date);
+  if(meta.length) L.push(meta.join(' | '));
+  L.push('');
+
+  QUESTIONS.forEach(function(group){
+    var rows = [];
+    group[1].forEach(function(pair){
+      var ans = (item[pair[0]] || '').trim();
+      rows.push('س: ' + pair[1] + '\nج: ' + (ans || '—'));
+    });
+    L.push('■ ' + group[0]);
+    L.push(rows.join('\n'));
+    L.push('');
+  });
+
+  if((item.interviewNotes || '').trim()){
+    L.push('■ ملاحظات المقابلة');
+    L.push(item.interviewNotes.trim());
+    L.push('');
+  }
+
+  L.push('■ شخصية العميل');
+  PERSONA_ROWS.forEach(function(p){
+    var v = (item[p[0]] || '').trim();
+    if(v) L.push(p[1] + ': ' + v);
+  });
+  PERSONA_BOXES.forEach(function(p){
+    var v = (item[p[0]] || '').trim();
+    if(v) L.push('\n' + p[1] + ':\n' + v);
+  });
+  return L.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast('اتنسخت'); }, function(){ toast('دوس مطوّل واختار نسخ'); });
+  }else{
+    toast('دوس مطوّل واختار نسخ');
+  }
+}
+
+function openSheet(){
+  var item = currentEntry(); if(!item) return;
+  var text = buildText(item);
+  $('sheetText').value = text;
+  $('sheet').classList.add('open');
+  setTimeout(function(){
+    var t = $('sheetText'); t.focus(); t.setSelectionRange(0, t.value.length);
+  }, 120);
+}
+
+/* ---------- events ---------- */
+$('btn-new-top').addEventListener('click', newEntry);
+$('btn-new-fab').addEventListener('click', newEntry);
+$('btn-form-back').addEventListener('click', function(){ renderList(); show('screen-list'); });
+$('btn-save').addEventListener('click', function(e){ e.preventDefault(); doSave(); });
+$('btn-card-back').addEventListener('click', function(){ renderList(); show('screen-list'); });
+$('btn-edit').addEventListener('click', function(){ if(currentId) openForm(currentId); });
+$('btn-img').addEventListener('click', downloadImage);
+$('btn-print').addEventListener('click', function(){
+  var item = currentEntry(); if(!item) return;
+  drawCard(item, 2);
+  setTimeout(function(){ window.print(); }, 80);
+});
+$('btn-copy').addEventListener('click', openSheet);
+$('sheetClose').addEventListener('click', function(){ $('sheet').classList.remove('open'); });
+$('sheetCopy').addEventListener('click', function(){
+  var t = $('sheetText'); t.focus(); t.setSelectionRange(0, t.value.length);
+  copyText(t.value);
+});
+$('btn-card-del').addEventListener('click', function(){
+  var item = currentEntry(); if(!item) return;
+  if(confirm('تحذف «' + (item.place || item.name || 'المقابلة') + '»؟')){
+    saveAll(loadAll().filter(function(x){ return x.id !== currentId; }));
+    currentId = null;
+    renderList(); show('screen-list'); toast('اتحذفت');
+  }
+});
+
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if(t && t.tagName === 'TEXTAREA'){ autoGrow(t); }
+  if(t && t.id && !$('screen-form').hidden){ saveDraft(); }
+});
+
+/* service worker for offline opening (only when served over http/https) */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+
+renderList();
+show('screen-list');
+})();
+</script>
+</body>
+</html>
